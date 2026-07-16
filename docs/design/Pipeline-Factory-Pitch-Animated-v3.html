@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pipeline Factory — Pitch Animation v3</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:#0B1220;
+    font-family:'Segoe UI', Arial, sans-serif; color:#E8EDF4; }
+  #stage { position:relative; width:1920px; height:1080px;
+    background:radial-gradient(1200px 700px at 30% 0%, #142748 0%, #0B1220 60%); }
+
+  .reveal { opacity:0; transform:translateY(22px); transition:opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); }
+  .reveal.on { opacity:1; transform:translateY(0); }
+  .pop { opacity:0; transform:scale(.7); transition:opacity .45s cubic-bezier(.34,1.56,.64,1), transform .45s cubic-bezier(.34,1.56,.64,1); }
+  .pop.on { opacity:1; transform:scale(1); }
+
+  /* header */
+  .hero { position:absolute; left:80px; top:34px; }
+  .hero h1 { font-size:56px; font-weight:800; letter-spacing:-1px;
+    background:linear-gradient(90deg,#FFFFFF 30%,#7FB3E8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { font-size:21px; color:#9FB2C8; margin-top:4px; }
+  .chips { position:absolute; right:80px; top:52px; display:flex; gap:14px; }
+  .chip { padding:11px 22px; border-radius:24px; font-size:18px; font-weight:700;
+    background:rgba(252,163,17,.14); color:#FCA311; border:1.5px solid rgba(252,163,17,.55); }
+
+  .act { position:absolute; left:80px; font-size:19px; letter-spacing:3.5px; color:#5F7898; font-weight:700; }
+
+  /* intake row */
+  .intake { position:absolute; left:80px; top:212px; display:flex; align-items:center; }
+  .node { border-radius:14px; padding:16px 22px; text-align:center; }
+  .node h3 { font-size:22px; font-weight:800; }
+  .node p { font-size:14.5px; color:#9FB2C8; margin-top:4px; }
+  .n-plain { background:#132036; border:1.5px solid #33507A; width:310px; }
+  .n-llm { background:linear-gradient(135deg,#16304F,#1B4066); border:1.5px solid #2272B4; width:330px; box-shadow:0 0 30px rgba(34,114,180,0); transition:box-shadow .7s; }
+  .n-llm.glow { box-shadow:0 0 30px rgba(34,114,180,.55); }
+  .n-gate { background:#231A08; border:2px solid #FCA311; width:300px; }
+  .n-gate.pulse { animation:gatePulse 1.5s ease-out 2; }
+  @keyframes gatePulse { 0%{box-shadow:0 0 0 0 rgba(252,163,17,.6);} 100%{box-shadow:0 0 0 22px rgba(252,163,17,0);} }
+  .beam { width:116px; height:4px; position:relative; margin:0 6px; background:rgba(127,179,232,.16); border-radius:2px; overflow:hidden; }
+  .beam i { position:absolute; top:0; left:-40%; width:40%; height:100%; border-radius:2px;
+    background:linear-gradient(90deg,transparent,#7FB3E8,#FFFFFF); opacity:0; }
+  .beam.run i { opacity:1; animation:beamRun 1s linear infinite; }
+  @keyframes beamRun { from{left:-40%;} to{left:100%;} }
+
+  /* loop pill */
+  .loop { position:absolute; left:460px; top:372px; width:1000px; height:58px; border-radius:29px;
+    background:rgba(34,114,180,.12); border:1.5px solid #2272B4; display:flex; align-items:center;
+    justify-content:center; gap:16px; font-size:19px; font-weight:700; color:#9CC7EC; }
+  .loop .ring { width:26px; height:26px; border-radius:50%; border:3.5px solid rgba(127,179,232,.25);
+    border-top-color:#7FB3E8; animation:spin 1.4s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* workflow chain */
+  #wf { position:absolute; left:80px; top:548px; width:1760px; height:150px; }
+  .wnode { position:absolute; top:20px; width:262px; height:104px; border-radius:14px; text-align:center;
+    display:flex; flex-direction:column; justify-content:center; border:1.5px solid transparent; }
+  .wnode h4 { font-size:23px; font-weight:800; color:#fff; }
+  .wnode p { font-size:14px; color:rgba(255,255,255,.78); margin-top:3px; }
+  .wtrack { position:absolute; top:70px; left:0; width:1760px; height:4px; background:rgba(127,179,232,.14); border-radius:2px; }
+  .packet { position:absolute; top:64px; left:-20px; width:16px; height:16px; border-radius:50%;
+    background:radial-gradient(circle,#FFFFFF 0%,#7FB3E8 60%,transparent 75%); filter:drop-shadow(0 0 8px #7FB3E8); opacity:0; }
+  .packet.go { opacity:1; animation:packetRun 3.2s linear infinite; }
+  .packet.p2 { animation-delay:1.6s; }
+  @keyframes packetRun { from{left:-20px; opacity:0;} 4%{opacity:1;} 96%{opacity:1;} to{left:1764px; opacity:0;} }
+
+  /* agents */
+  .agent { position:absolute; left:80px; height:40px; border-radius:20px; display:flex; align-items:center;
+    gap:10px; padding:0 18px; font-size:17px; font-weight:800; opacity:0; transition:left 2.2s linear, opacity .4s; }
+  .agent.show { opacity:1; }
+  .agent .orb { width:15px; height:15px; border-radius:50%; }
+  .ag-gov { top:738px; background:rgba(34,114,180,.16); border:1.5px solid #2272B4; color:#9CC7EC; }
+  .ag-gov .orb { background:radial-gradient(circle,#fff,#2272B4); box-shadow:0 0 10px #2272B4; }
+  .ag-sec { top:790px; background:rgba(252,163,17,.13); border:1.5px solid #B8860B; color:#FFD98A; }
+  .ag-sec .orb { background:radial-gradient(circle,#fff,#FCA311); box-shadow:0 0 10px #FCA311; }
+  .tagchip { position:absolute; height:34px; border-radius:17px; display:flex; align-items:center;
+    padding:0 18px; font-size:15.5px; font-weight:700; }
+  .tc-gov { top:741px; background:#12253D; border:1.5px solid #2E5688; color:#B9D4EE; }
+  .tc-sec { top:793px; background:#241C0B; border:1.5px solid #8C5A0B; color:#F2CE8B; }
+
+  /* dev -> prod */
+  .dp { position:absolute; top:868px; height:74px; border-radius:12px; padding:12px 22px; }
+  .dp h4 { font-size:19px; font-weight:800; }
+  .dp p { font-size:14px; color:#9FB2C8; margin-top:3px; }
+  .dp-dev { left:80px; width:730px; background:#12253D; border:1.5px solid #2272B4; }
+  .dp-dev h4 { color:#7FB3E8; }
+  .dp-prod { left:1110px; width:730px; background:#0F2A1C; border:1.5px solid #3BA662; }
+  .dp-prod h4 { color:#5FD08F; }
+  .dp-arrow { position:absolute; left:826px; top:894px; width:268px; opacity:0; transition:opacity .4s; }
+  .dp-arrow.on { opacity:1; }
+  .dp-arrow .line { width:0px; height:4px; background:linear-gradient(90deg,#2272B4,#3BA662); border-radius:2px; transition:width 1s ease-out; }
+  .dp-arrow.on .line { width:244px; }
+  .dp-arrow .head { position:absolute; right:0; top:-6px; border-left:16px solid #3BA662;
+    border-top:8px solid transparent; border-bottom:8px solid transparent; opacity:0; transition:opacity .3s .8s; }
+  .dp-arrow.on .head { opacity:1; }
+  .dp-arrow .lbl { position:absolute; left:-24px; top:14px; width:316px; text-align:center; font-size:14px; font-weight:700; color:#FCA311; }
+
+  /* closing bands */
+  .next { position:absolute; left:80px; top:980px; width:1240px; height:56px; border-radius:12px;
+    background:linear-gradient(90deg,#14213D,#1B3A66,#14213D); border:1.5px solid #2E5688;
+    display:flex; align-items:center; justify-content:center; font-size:18.5px; font-weight:700; color:#C9D4DC; }
+  .next b { color:#7FB3E8; margin-right:12px; }
+  .endline { position:absolute; left:1360px; top:980px; width:480px; height:56px; border-radius:12px;
+    background:rgba(252,163,17,.13); border:1.5px solid #B8860B; display:flex; align-items:center;
+    justify-content:center; font-size:19px; font-weight:800; color:#FFD98A; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="hero reveal" id="hero">
+    <h1>Pipeline Factory</h1>
+    <p>Interface contracts in &nbsp;&rarr;&nbsp; governed, reconciled, audit-ready pipelines out. Native on Databricks.</p>
+  </div>
+  <div class="chips">
+    <div class="chip pop" id="c1">Agentic</div>
+    <div class="chip pop" id="c2">Metadata-driven</div>
+    <div class="chip pop" id="c3">Human-gated</div>
+  </div>
+
+  <div class="act reveal" id="act1" style="top:168px;">FROM CONTRACT TO GOVERNED SPEC</div>
+  <div class="intake">
+    <div class="node n-plain reveal" id="n1"><h3>Interface contract</h3><p>the only human input</p></div>
+    <div class="beam" id="b1"><i></i></div>
+    <div class="node n-llm reveal" id="n2"><h3>LLM drafts the spec</h3><p>specs only, never code &middot; every prompt logged</p></div>
+    <div class="beam" id="b2"><i></i></div>
+    <div class="node n-gate reveal" id="n3"><h3>Human gate</h3><p>review &rarr; approve</p></div>
+    <div class="beam" id="b3"><i></i></div>
+    <div class="node n-plain reveal" id="n4"><h3>Zero-touch provisioning</h3><p>native Lakeflow assets</p></div>
+  </div>
+
+  <div class="loop reveal" id="loop"><span class="ring"></span>build + fix loops &mdash; iterate until provably green &middot; the LLM proposes deltas, humans re-approve</div>
+
+  <div class="act reveal" id="act2" style="top:504px;">ONE GOVERNED RUN &mdash; EVERY TRIGGER</div>
+  <div id="wf">
+    <div class="wtrack"></div>
+    <div class="packet" id="pk1"></div>
+    <div class="packet p2" id="pk2"></div>
+  </div>
+
+  <div class="agent ag-gov" id="agov"><span class="orb"></span>governance agent</div>
+  <div class="agent ag-sec" id="asec"><span class="orb"></span>security agent</div>
+
+  <div class="dp dp-dev reveal" id="dev"><h4>DEV &mdash; where the factory iterates</h4><p>builds, loops and evidence &middot; sandboxed, least-privilege</p></div>
+  <div class="dp-arrow" id="dparrow"><div class="line"></div><div class="head"></div><div class="lbl">human merges the evidence PR</div></div>
+  <div class="dp dp-prod reveal" id="prod"><h4>PROD &mdash; release, not build</h4><p>PR-only promotion &middot; no app, no LLM in the prod path</p></div>
+
+  <div class="next reveal" id="next"><b>NEXT</b> multi-cloud (Google Cloud) &middot; masking from contract tags &middot; anomaly-driven DQ &middot; any source, one contract away</div>
+  <div class="endline reveal" id="end">Every run proves itself.</div>
+
+</div>
+
+<script>
+const WF = [
+  ["drift gate","schema checked pre-ingest","#B8860B","#FCA311"],
+  ["CDC ingest","Lakeflow Connect","#17456E","#2272B4"],
+  ["BRONZE","raw, as-landed","#7A4A1E","#B87333"],
+  ["rulesets + DQ","expectations gate the data","#17456E","#2272B4"],
+  ["SILVER","contract-pure, PII-tagged","#4E5A66","#8C98A4"],
+  ["recon 100%","source &#8596; target, every run","#1E5A38","#3BA662"],
+];
+const wf = document.getElementById("wf");
+WF.forEach((n,i)=>{
+  const d=document.createElement("div");
+  d.className="wnode pop"; d.id="w"+i;
+  d.style.left=(i*300)+"px";
+  d.style.background=`linear-gradient(135deg, ${n[2]}, ${n[2]}CC)`;
+  d.style.borderColor=n[3];
+  d.innerHTML=`<h4>${n[0]}</h4><p>${n[1]}</p>`;
+  wf.appendChild(d);
+});
+
+const GOVTAGS=[["column lineage",340],["PII &rarr; ABAC policies",760],["contract &rarr; spec &rarr; run &rarr; PR",1220]];
+const SECTAGS=[["token auto-rotation",340],["least-privilege",760],["specs, never code",1220]];
+const stage=document.getElementById("stage");
+function mkTags(list, cls){
+  return list.map(([t,x])=>{
+    const d=document.createElement("div");
+    d.className="tagchip pop "+cls; d.style.left=x+"px"; d.innerHTML=t;
+    stage.appendChild(d); return d;
+  });
+}
+const govTags=mkTags(GOVTAGS,"tc-gov"), secTags=mkTags(SECTAGS,"tc-sec");
+
+const on = id => document.getElementById(id).classList.add("on");
+const cls = (id,c) => document.getElementById(id).classList.add(c);
+const T = [
+  [200,()=>on("hero")],
+  [900,()=>on("c1")],[1080,()=>on("c2")],[1260,()=>on("c3")],
+
+  [1800,()=>on("act1")],
+  [2100,()=>on("n1")],
+  [2700,()=>{cls("b1","run");on("n2");cls("n2","glow");}],
+  [3700,()=>{cls("b2","run");on("n3");cls("n3","pulse");}],
+  [4700,()=>{cls("b3","run");on("n4");}],
+
+  [5800,()=>on("loop")],
+
+  [6800,()=>on("act2")],
+];
+WF.forEach((_,i)=>T.push([7100+i*380,()=>on("w"+i)]));
+T.push(
+  [9700,()=>{cls("pk1","go");cls("pk2","go");}],
+
+  [10400,()=>{const a=document.getElementById("agov");a.classList.add("show");
+    requestAnimationFrame(()=>{a.style.left="1600px";});}],
+  [10900,()=>govTags[0].classList.add("on")],[11600,()=>govTags[1].classList.add("on")],[12300,()=>govTags[2].classList.add("on")],
+  [13100,()=>{const a=document.getElementById("asec");a.classList.add("show");
+    requestAnimationFrame(()=>{a.style.left="1600px";});}],
+  [13600,()=>secTags[0].classList.add("on")],[14300,()=>secTags[1].classList.add("on")],[15000,()=>secTags[2].classList.add("on")],
+
+  [16000,()=>on("dev")],
+  [16700,()=>cls("dparrow","on")],
+  [17500,()=>on("prod")],
+
+  [18800,()=>on("next")],
+  [19800,()=>on("end")],
+);
+T.forEach(([ms,fn])=>setTimeout(fn,ms));
+</script>
+</body>
+</html>
