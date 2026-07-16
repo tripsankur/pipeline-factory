@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pipeline Factory — Executive Pitch</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:#0B1220;
+    font-family:'Segoe UI', Arial, sans-serif; color:#E8EDF4; }
+  #stage { position:relative; width:1920px; height:1080px;
+    background:radial-gradient(1200px 700px at 30% 0%, #142748 0%, #0B1220 60%); }
+
+  .reveal { opacity:0; transform:translateY(26px); transition:opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
+  .reveal.on { opacity:1; transform:translateY(0); }
+  .pop { opacity:0; transform:scale(.7); transition:opacity .5s cubic-bezier(.34,1.56,.64,1), transform .5s cubic-bezier(.34,1.56,.64,1); }
+  .pop.on { opacity:1; transform:scale(1); }
+
+  /* ---------- header ---------- */
+  .hero { position:absolute; left:80px; top:52px; }
+  .hero h1 { font-size:64px; font-weight:800; letter-spacing:-1px;
+    background:linear-gradient(90deg,#FFFFFF 30%,#7FB3E8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { font-size:24px; color:#9FB2C8; margin-top:6px; }
+  .chips { position:absolute; right:80px; top:70px; display:flex; gap:14px; }
+  .chip { padding:12px 22px; border-radius:24px; font-size:19px; font-weight:700;
+    background:rgba(252,163,17,.14); color:#FCA311; border:1.5px solid rgba(252,163,17,.55); }
+
+  /* ---------- act line ---------- */
+  .act { position:absolute; left:80px; top:212px; font-size:22px; letter-spacing:4px; color:#5F7898; font-weight:700; }
+
+  /* ---------- intake row ---------- */
+  .intake { position:absolute; left:80px; top:262px; display:flex; align-items:center; gap:0; }
+  .node { border-radius:14px; padding:18px 26px; text-align:center; position:relative; }
+  .node h3 { font-size:22px; font-weight:800; }
+  .node p { font-size:15px; color:#9FB2C8; margin-top:4px; }
+  .n-contract { background:#132036; border:1.5px solid #33507A; width:300px; }
+  .n-llm { background:linear-gradient(135deg,#16304F,#1B4066); border:1.5px solid #2272B4; width:330px; box-shadow:0 0 34px rgba(34,114,180,0); transition:box-shadow .8s; }
+  .n-llm.glow { box-shadow:0 0 34px rgba(34,114,180,.55); }
+  .n-gate { background:#231A08; border:2px solid #FCA311; width:300px; }
+  .n-gate.pulse { animation:gatePulse 1.6s ease-out 2; }
+  @keyframes gatePulse { 0%{box-shadow:0 0 0 0 rgba(252,163,17,.6);} 100%{box-shadow:0 0 0 26px rgba(252,163,17,0);} }
+  .beam { width:150px; height:4px; position:relative; margin:0 6px; background:rgba(127,179,232,.16); border-radius:2px; overflow:hidden; }
+  .beam i { position:absolute; top:0; left:-40%; width:40%; height:100%; border-radius:2px;
+    background:linear-gradient(90deg,transparent,#7FB3E8,#FFFFFF); opacity:0; }
+  .beam.run i { opacity:1; animation:beamRun 1.1s linear infinite; }
+  @keyframes beamRun { from{left:-40%;} to{left:100%;} }
+
+  /* ---------- workflow ---------- */
+  .wf-title { position:absolute; left:80px; top:452px; font-size:22px; letter-spacing:4px; color:#5F7898; font-weight:700; }
+  #wf { position:absolute; left:80px; top:500px; width:1760px; height:190px; }
+  .wnode { position:absolute; top:44px; width:196px; height:96px; border-radius:14px; text-align:center;
+    display:flex; flex-direction:column; justify-content:center; border:1.5px solid transparent; }
+  .wnode h4 { font-size:21px; font-weight:800; color:#fff; }
+  .wnode p { font-size:13.5px; color:rgba(255,255,255,.75); margin-top:3px; }
+  .wtrack { position:absolute; top:90px; left:0; width:1760px; height:4px; background:rgba(127,179,232,.14); border-radius:2px; }
+  .packet { position:absolute; top:84px; left:-20px; width:16px; height:16px; border-radius:50%;
+    background:radial-gradient(circle,#FFFFFF 0%,#7FB3E8 60%,transparent 75%); filter:drop-shadow(0 0 8px #7FB3E8);
+    opacity:0; }
+  .packet.go { opacity:1; animation:packetRun 3.4s linear infinite; }
+  .packet.p2 { animation-delay:1.15s; } .packet.p3 { animation-delay:2.3s; }
+  @keyframes packetRun { from{left:-20px; opacity:0;} 4%{opacity:1;} 96%{opacity:1;} to{left:1764px; opacity:0;} }
+
+  /* ---------- shields ---------- */
+  .shield { position:absolute; left:80px; width:1760px; height:64px; border-radius:12px; display:flex;
+    align-items:center; justify-content:center; gap:18px; font-size:22px; font-weight:700; }
+  .sh-gov { top:742px; background:linear-gradient(90deg,#14213D,#1B3A66,#14213D); border:1.5px solid #2E5688; }
+  .sh-sec { top:818px; background:linear-gradient(90deg,#231A08,#4A3410,#231A08); border:1.5px solid #8C5A0B; color:#FFD98A; }
+  .shine { overflow:hidden; }
+  .shine::after { content:''; position:absolute; top:0; left:-30%; width:30%; height:100%;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.18),transparent); }
+  .shine.on::after { animation:sweep 1.6s ease-out .2s 2; }
+  @keyframes sweep { from{left:-30%;} to{left:110%;} }
+
+  /* ---------- KPIs ---------- */
+  .kpis { position:absolute; left:80px; top:912px; display:flex; gap:22px; }
+  .kpi { width:334px; background:#101B2E; border:1.5px solid #22314A; border-radius:14px; padding:16px 0 12px; text-align:center; }
+  .kpi b { font-size:34px; color:#FCA311; font-weight:800; display:block; }
+  .kpi span { font-size:15px; color:#9FB2C8; }
+
+  /* ---------- future overlay ---------- */
+  #future { position:absolute; inset:0; background:rgba(7,12,22,.92); backdrop-filter:blur(3px);
+    opacity:0; transition:opacity .9s; pointer-events:none; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:34px; }
+  #future.on { opacity:1; }
+  #future h2 { font-size:52px; font-weight:800; letter-spacing:-.5px; }
+  #future h2 em { font-style:normal; color:#FCA311; }
+  .fcards { display:flex; gap:26px; }
+  .fcard { width:360px; background:#111D33; border:1.5px solid #2E5688; border-radius:16px; padding:26px 24px; }
+  .fcard h3 { font-size:23px; color:#7FB3E8; font-weight:800; margin-bottom:10px; }
+  .fcard p { font-size:17px; color:#B9C7D9; line-height:1.5; }
+  .endline { font-size:30px; font-weight:700; color:#E8EDF4; }
+  .endline em { font-style:normal; color:#FCA311; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="hero reveal" id="hero">
+    <h1>Pipeline Factory</h1>
+    <p>Interface contracts in &nbsp;&rarr;&nbsp; governed, reconciled, audit-ready pipelines out. Native on Databricks.</p>
+  </div>
+  <div class="chips">
+    <div class="chip pop" id="c1">Agentic</div>
+    <div class="chip pop" id="c2">Metadata-driven</div>
+    <div class="chip pop" id="c3">Human-gated</div>
+    <div class="chip pop" id="c4">Audit-ready by design</div>
+  </div>
+
+  <div class="act reveal" id="act1">FROM CONTRACT TO GOVERNED SPEC — MINUTES, NOT WEEKS</div>
+  <div class="intake">
+    <div class="node n-contract reveal" id="n1"><h3>Interface contract</h3><p>YAML or free-form — the only human input</p></div>
+    <div class="beam" id="b1"><i></i></div>
+    <div class="node n-llm reveal" id="n2"><h3>LLM drafts the spec</h3><p>FMAPI in-workspace &middot; specs only, never code &middot; every prompt logged</p></div>
+    <div class="beam" id="b2"><i></i></div>
+    <div class="node n-gate reveal" id="n3"><h3>Human gate 1</h3><p>review &rarr; approve — nothing ships on model output alone</p></div>
+    <div class="beam" id="b3"><i></i></div>
+    <div class="node n-contract reveal" id="n4"><h3>Zero-touch provisioning</h3><p>native Lakeflow assets &middot; least-privilege &middot; idempotent</p></div>
+  </div>
+
+  <div class="wf-title reveal" id="act2">ONE GOVERNED RUN — EVERY TRIGGER: BUILD &middot; 3 AM CRON &middot; MANUAL</div>
+  <div id="wf">
+    <div class="wtrack"></div>
+    <div class="packet" id="pk1"></div>
+    <div class="packet p2" id="pk2"></div>
+    <div class="packet p3" id="pk3"></div>
+  </div>
+
+  <div class="shield sh-gov shine reveal" id="gov">GOVERNANCE&nbsp;&mdash;&nbsp;Unity Catalog end to end: column lineage &middot; PII auto-tags &middot; least-privilege grants &middot; contract &rarr; spec &rarr; run &rarr; PR traceability</div>
+  <div class="shield sh-sec shine reveal" id="sec">SECURITY&nbsp;&mdash;&nbsp;zero standing credentials: auto-rotating OAuth in a governed scope &middot; nothing sensitive in git, logs or params &middot; the LLM never touches data</div>
+
+  <div class="kpis">
+    <div class="kpi pop" id="k1"><b>Weeks &rarr; hours</b><span>per new interface</span></div>
+    <div class="kpi pop" id="k2"><b>0 code</b><span>per source — one contract</span></div>
+    <div class="kpi pop" id="k3"><b id="pct">0%</b><span>reconciled, every run</span></div>
+    <div class="kpi pop" id="k4"><b>3 gates</b><span>humans hold them all</span></div>
+    <div class="kpi pop" id="k5"><b>1 engine</b><span>fix once, everywhere</span></div>
+  </div>
+
+  <div id="future">
+    <h2 class="reveal" id="f0">The platform this unlocks — <em>future potential</em></h2>
+    <div class="fcards">
+      <div class="fcard reveal" id="f1"><h3>Multi-cloud</h3><p>The same factory on Databricks on <b>Google Cloud</b> — contracts and engine are cloud-agnostic; only the bundle target changes.</p></div>
+      <div class="fcard reveal" id="f2"><h3>Deeper trust</h3><p>Quarantine tables, anomaly detection and DQ SLAs with breach alerting — quality that escalates itself.</p></div>
+      <div class="fcard reveal" id="f3"><h3>Tighter security</h3><p>Column masking and row filters generated from contract PII tags &middot; automated access reviews.</p></div>
+      <div class="fcard reveal" id="f4"><h3>Any source</h3><p>Workday, SQL Server, SAP, files &amp; streams — every Lakeflow Connect connector is one contract away.</p></div>
+    </div>
+    <div class="endline reveal" id="f5">One factory. Any cloud. <em>Every run proves itself.</em></div>
+  </div>
+
+</div>
+
+<script>
+const WF = [
+  ["drift gate","schema-drift, pre-ingest","#B8860B","#FCA311"],
+  ["CDC ingest","Lakeflow Connect","#17456E","#2272B4"],
+  ["BRONZE","raw, as-landed","#7A4A1E","#B87333"],
+  ["rulesets + DQ","expectations: warn/drop/fail","#17456E","#2272B4"],
+  ["SILVER","contract-pure, PII-tagged","#4E5A66","#8C98A4"],
+  ["audit ledger","ctl.ingestion_runs","#37424E","#5B6B79"],
+  ["recon 100%","key / row / attribute","#1E5A38","#3BA662"],
+  ["dashboards","self-refresh, no creds","#37424E","#5B6B79"],
+];
+const wf = document.getElementById("wf");
+WF.forEach((n,i)=>{
+  const d=document.createElement("div");
+  d.className="wnode pop"; d.id="w"+i;
+  d.style.left=(i*222)+"px";
+  d.style.background=`linear-gradient(135deg, ${n[2]}, ${n[2]}CC)`;
+  d.style.borderColor=n[3];
+  d.innerHTML=`<h4>${n[0]}</h4><p>${n[1]}</p>`;
+  wf.appendChild(d);
+});
+
+const on = id => document.getElementById(id).classList.add("on");
+const cls = (id,c) => document.getElementById(id).classList.add(c);
+const T = [
+  [200,()=>on("hero")],
+  [900,()=>on("c1")],[1050,()=>on("c2")],[1200,()=>on("c3")],[1350,()=>on("c4")],
+  [1800,()=>on("act1")],
+  [2100,()=>on("n1")],
+  [2600,()=>{cls("b1","run");on("n2");cls("n2","glow");}],
+  [3600,()=>{cls("b2","run");on("n3");cls("n3","pulse");}],
+  [4800,()=>{cls("b3","run");on("n4");}],
+  [5600,()=>on("act2")],
+];
+WF.forEach((_,i)=>T.push([6000+i*420,()=>on("w"+i)]));
+T.push(
+  [9500,()=>{cls("pk1","go");cls("pk2","go");cls("pk3","go");}],
+  [10200,()=>on("gov")],
+  [10900,()=>on("sec")],
+  [11800,()=>on("k1")],[12000,()=>on("k2")],[12200,()=>on("k3")],[12400,()=>on("k4")],[12600,()=>on("k5")],
+  [12300,()=>{ // count-up
+    const el=document.getElementById("pct"); const t0=performance.now();
+    const step=t=>{const p=Math.min(1,(t-t0)/1400);
+      el.textContent=Math.round(100*(1-Math.pow(1-p,3)))+"%";
+      if(p<1) requestAnimationFrame(step);};
+    requestAnimationFrame(step);}],
+  [16500,()=>on("future")],
+  [17200,()=>on("f0")],
+  [17800,()=>on("f1")],[18050,()=>on("f2")],[18300,()=>on("f3")],[18550,()=>on("f4")],
+  [19400,()=>on("f5")],
+);
+T.forEach(([ms,fn])=>setTimeout(fn,ms));
+</script>
+</body>
+</html>
