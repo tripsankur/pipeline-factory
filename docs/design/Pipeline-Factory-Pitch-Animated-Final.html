@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pipeline Factory — Pitch Animation Final</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:#0B1220;
+    font-family:'Segoe UI', Arial, sans-serif; color:#E8EDF4; }
+  #stage { position:relative; width:1920px; height:1080px;
+    background:radial-gradient(1200px 700px at 30% 0%, #142748 0%, #0B1220 60%); }
+
+  .reveal { opacity:0; transform:translateY(24px); transition:opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); }
+  .reveal.on { opacity:1; transform:translateY(0); }
+  .pop { opacity:0; transform:scale(.7); transition:opacity .45s cubic-bezier(.34,1.56,.64,1), transform .45s cubic-bezier(.34,1.56,.64,1); }
+  .pop.on { opacity:1; transform:scale(1); }
+
+  /* header */
+  .hero { position:absolute; left:80px; top:42px; }
+  .hero h1 { font-size:58px; font-weight:800; letter-spacing:-1px;
+    background:linear-gradient(90deg,#FFFFFF 30%,#7FB3E8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { font-size:22px; color:#9FB2C8; margin-top:5px; }
+  .chips { position:absolute; right:80px; top:62px; display:flex; gap:14px; }
+  .chip { padding:12px 24px; border-radius:26px; font-size:19px; font-weight:700;
+    background:rgba(252,163,17,.14); color:#FCA311; border:1.5px solid rgba(252,163,17,.55); }
+
+  .act { position:absolute; left:80px; font-size:20px; letter-spacing:4px; color:#5F7898; font-weight:700; }
+
+  /* flow rows */
+  .row { position:absolute; left:80px; display:flex; align-items:center; }
+  .node { border-radius:16px; text-align:center; width:386px; height:150px;
+    display:flex; flex-direction:column; justify-content:center; padding:0 26px; }
+  .node h3 { font-size:27px; font-weight:800; }
+  .node p { font-size:16.5px; color:#9FB2C8; margin-top:7px; line-height:1.35; }
+  .n-plain { background:#132036; border:1.5px solid #33507A; }
+  .n-llm { background:linear-gradient(135deg,#16304F,#1B4066); border:1.5px solid #2272B4; box-shadow:0 0 34px rgba(34,114,180,0); transition:box-shadow .7s; }
+  .n-llm.glow { box-shadow:0 0 34px rgba(34,114,180,.55); }
+  .n-gate { background:#231A08; border:2px solid #FCA311; }
+  .n-gate p { color:#C9AE7B; }
+  .n-gate.pulse { animation:gatePulse 1.5s ease-out 2; }
+  @keyframes gatePulse { 0%{box-shadow:0 0 0 0 rgba(252,163,17,.6);} 100%{box-shadow:0 0 0 26px rgba(252,163,17,0);} }
+  .n-pr { background:linear-gradient(135deg,#2E2450,#241C40); border:1.5px solid #8B6FD8; }
+  .n-pr p { color:#B7A6E3; }
+  .n-cicd { background:linear-gradient(135deg,#17456E,#12314E); border:1.5px solid #2272B4; }
+  .n-prod { background:linear-gradient(135deg,#1E5A38,#174A2E); border:1.5px solid #3BA662; box-shadow:0 0 30px rgba(59,166,98,0); transition:box-shadow .7s; }
+  .n-prod.glow { box-shadow:0 0 30px rgba(59,166,98,.45); }
+  .n-prod p { color:#9CCBAD; }
+  .beam { width:71px; height:5px; position:relative; margin:0 10px; background:rgba(127,179,232,.16); border-radius:3px; overflow:hidden; }
+  .beam i { position:absolute; top:0; left:-40%; width:40%; height:100%; border-radius:3px;
+    background:linear-gradient(90deg,transparent,#7FB3E8,#FFFFFF); opacity:0; }
+  .beam.run i { opacity:1; animation:beamRun 1s linear infinite; }
+  @keyframes beamRun { from{left:-40%;} to{left:100%;} }
+
+  /* loop pill */
+  .loop { position:absolute; left:410px; top:472px; width:1100px; height:64px; border-radius:32px;
+    background:rgba(34,114,180,.12); border:1.5px solid #2272B4; display:flex; align-items:center;
+    justify-content:center; gap:18px; font-size:21px; font-weight:700; color:#9CC7EC; }
+  .loop .ring { width:28px; height:28px; border-radius:50%; border:4px solid rgba(127,179,232,.25);
+    border-top-color:#7FB3E8; animation:spin 1.4s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* agents */
+  .agent { position:absolute; left:80px; height:46px; border-radius:23px; display:flex; align-items:center;
+    gap:11px; padding:0 22px; font-size:19px; font-weight:800; opacity:0; transition:left 2.2s linear, opacity .4s; }
+  .agent.show { opacity:1; }
+  .agent .orb { width:17px; height:17px; border-radius:50%; }
+  .ag-gov { top:872px; background:rgba(34,114,180,.16); border:1.5px solid #2272B4; color:#9CC7EC; }
+  .ag-gov .orb { background:radial-gradient(circle,#fff,#2272B4); box-shadow:0 0 11px #2272B4; }
+  .ag-sec { top:938px; background:rgba(252,163,17,.13); border:1.5px solid #B8860B; color:#FFD98A; }
+  .ag-sec .orb { background:radial-gradient(circle,#fff,#FCA311); box-shadow:0 0 11px #FCA311; }
+  .tagchip { position:absolute; height:40px; border-radius:20px; display:flex; align-items:center;
+    padding:0 22px; font-size:17.5px; font-weight:700; }
+  .tc-gov { top:875px; background:#12253D; border:1.5px solid #2E5688; color:#B9D4EE; }
+  .tc-sec { top:941px; background:#241C0B; border:1.5px solid #8C5A0B; color:#F2CE8B; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="hero reveal" id="hero">
+    <h1>Pipeline Factory</h1>
+    <p>Interface contracts in &nbsp;&rarr;&nbsp; governed, reconciled, audit-ready pipelines out. Native on Databricks.</p>
+  </div>
+  <div class="chips">
+    <div class="chip pop" id="c1">Agentic</div>
+    <div class="chip pop" id="c2">Metadata-driven</div>
+    <div class="chip pop" id="c3">Human-gated</div>
+  </div>
+
+  <div class="act reveal" id="act1" style="top:216px;">FROM CONTRACT TO GOVERNED BUILD</div>
+  <div class="row" style="top:262px;">
+    <div class="node n-plain reveal" id="n1"><h3>Interface contract</h3><p>the only human input &mdash; entities, columns, PII flags, rules</p></div>
+    <div class="beam" id="b1"><i></i></div>
+    <div class="node n-llm reveal" id="n2"><h3>LLM drafts the spec</h3><p>specs only, never code &middot; every prompt logged</p></div>
+    <div class="beam" id="b2"><i></i></div>
+    <div class="node n-gate reveal" id="n3"><h3>Human gate</h3><p>review &rarr; approve &mdash; nothing ships on model output alone</p></div>
+    <div class="beam" id="b3"><i></i></div>
+    <div class="node n-plain reveal" id="n4"><h3>Zero-touch provisioning</h3><p>native Lakeflow assets &middot; medallion &middot; least-privilege</p></div>
+  </div>
+
+  <div class="loop reveal" id="loop"><span class="ring"></span>build + fix loops &mdash; iterate until provably green &middot; the LLM proposes deltas, humans re-approve</div>
+
+  <div class="act reveal" id="act2" style="top:596px;">FROM EVIDENCE TO PRODUCTION &mdash; GIT-GOVERNED RELEASE</div>
+  <div class="row" style="top:642px;">
+    <div class="node n-pr reveal" id="g1"><h3>Evidence PR</h3><p>metadata-only &middot; recon 1.0 / 1.0 / 1.0, DQ scorecard &amp; lineage attached</p></div>
+    <div class="beam" id="gb1"><i></i></div>
+    <div class="node n-gate reveal" id="g2"><h3>Human gate &mdash; merge</h3><p>review the evidence, not the code &mdash; there is none</p></div>
+    <div class="beam" id="gb2"><i></i></div>
+    <div class="node n-cicd reveal" id="g3"><h3>CI/CD promotion</h3><p>asset bundle &middot; semver-versioned engine &middot; rollback = revert the PR</p></div>
+    <div class="beam" id="gb3"><i></i></div>
+    <div class="node n-prod reveal" id="g4"><h3>PROD &mdash; release, not build</h3><p>no app, no LLM in the prod path &middot; every run reconciles itself</p></div>
+  </div>
+
+  <div class="agent ag-gov" id="agov"><span class="orb"></span>governance agent</div>
+  <div class="agent ag-sec" id="asec"><span class="orb"></span>security agent</div>
+
+</div>
+
+<script>
+const GOVTAGS=[["column lineage",360],["PII &rarr; ABAC policies",800],["contract &rarr; spec &rarr; run &rarr; PR",1260]];
+const SECTAGS=[["token auto-rotation",360],["least-privilege",800],["specs, never code",1260]];
+const stage=document.getElementById("stage");
+function mkTags(list, cls){
+  return list.map(([t,x])=>{
+    const d=document.createElement("div");
+    d.className="tagchip pop "+cls; d.style.left=x+"px"; d.innerHTML=t;
+    stage.appendChild(d); return d;
+  });
+}
+const govTags=mkTags(GOVTAGS,"tc-gov"), secTags=mkTags(SECTAGS,"tc-sec");
+
+const on = id => document.getElementById(id).classList.add("on");
+const cls = (id,c) => document.getElementById(id).classList.add(c);
+const T = [
+  [200,()=>on("hero")],
+  [900,()=>on("c1")],[1080,()=>on("c2")],[1260,()=>on("c3")],
+
+  [1800,()=>on("act1")],
+  [2100,()=>on("n1")],
+  [2800,()=>{cls("b1","run");on("n2");cls("n2","glow");}],
+  [3800,()=>{cls("b2","run");on("n3");cls("n3","pulse");}],
+  [4800,()=>{cls("b3","run");on("n4");}],
+
+  [5900,()=>on("loop")],
+
+  [7000,()=>on("act2")],
+  [7300,()=>on("g1")],
+  [8000,()=>{cls("gb1","run");on("g2");}],
+  [8900,()=>{cls("gb2","run");on("g3");}],
+  [9800,()=>{cls("gb3","run");on("g4");cls("g4","glow");}],
+
+  [11000,()=>{const a=document.getElementById("agov");a.classList.add("show");
+    requestAnimationFrame(()=>{a.style.left="1560px";});}],
+  [11500,()=>govTags[0].classList.add("on")],[12200,()=>govTags[1].classList.add("on")],[12900,()=>govTags[2].classList.add("on")],
+  [13700,()=>{const a=document.getElementById("asec");a.classList.add("show");
+    requestAnimationFrame(()=>{a.style.left="1560px";});}],
+  [14200,()=>secTags[0].classList.add("on")],[14900,()=>secTags[1].classList.add("on")],[15600,()=>secTags[2].classList.add("on")],
+];
+T.forEach(([ms,fn])=>setTimeout(fn,ms));
+</script>
+</body>
+</html>

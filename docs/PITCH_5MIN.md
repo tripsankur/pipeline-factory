@@ -1,7 +1,8 @@
 # Pipeline Factory — 5-Minute Executive Pitch (with 3-minute live demo)
 
 > Total: 5:00. Talk 2:00, live demo 3:00. Rehearsed against the real dev workspace.
-> Deck: `docs/design/Pipeline-Factory-Exec-Pitch-v2.pptx` (36s animation) — used as the opener only.
+> Deck: `docs/design/Pipeline-Factory-Pitch-OnePage.pptx` — single page: the animation autoplays,
+> each click reveals the next talking-point card (page never advances on click).
 
 ---
 
@@ -13,14 +14,14 @@
 | 2 | `contact` spec at **generated** (awaiting review) | Builder → should show step 2 flag; if already built, run demo-reset for contact only |
 | 3 | Fresh batch in Salesforce so Δrows shows | `python scripts/demo/sf_data.py batch --count 5` |
 | 4 | Tabs pre-opened & ordered | ① app Overview ② Builder ③ GitHub PR list ④ Databricks jobs page (via app deep-link) |
-| 5 | Animation video cued | PPT slide 1 in presenter mode, video ready on click |
+| 5 | One-page pitch PPT in presenter mode | video autoplays; 4 clicks = 4 talking-point cards |
 | 6 | Fallback | If anything live breaks: `account` evidence page is always green — pivot there, never debug on stage |
 
 ---
 
-## 0:00 – 0:40 — HOOK (play the 36s animation muted underneath)
+## 0:00 – 0:40 — HOOK (the animation autoplays underneath; click card 1 as you speak)
 
-> Start the video on the first sentence. It ends on the full "page one" — leave it up.
+> The video starts itself and ends frozen on the complete flow — leave it up.
 
 **Say:**
 "Every new data interface today is a hand-built project. Weeks of bespoke code,
