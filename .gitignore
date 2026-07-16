@@ -25,3 +25,4 @@ parse.json
 contact_sid.txt
 *.tsbuildinfo
 boot.log
+~$*
