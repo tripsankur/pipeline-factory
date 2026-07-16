@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="736" viewBox="0 0 1440 736" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#3C4A56"/>
+    </marker>
+    <marker id="arrg" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#9AA7B2"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="736" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="1438" height="734" fill="none" stroke="#D6DEE5" stroke-width="2"/>
+
+  <!-- title -->
+  <text x="52" y="62" font-size="34" font-weight="bold" fill="#14213D">sfdc_workflow &#8212; one governed run, every trigger</text>
+
+  <!-- trigger badges -->
+  <g font-size="21" font-weight="bold">
+    <rect x="960" y="32" width="120" height="44" rx="22" fill="#2272B4"/>
+    <text x="1020" y="61" text-anchor="middle" fill="#FFFFFF">BUILD</text>
+    <rect x="1092" y="32" width="200" height="44" rx="22" fill="#3BA662"/>
+    <text x="1192" y="61" text-anchor="middle" fill="#FFFFFF">SCHEDULE 3 AM</text>
+    <rect x="1304" y="32" width="120" height="44" rx="22" fill="#5B6B79"/>
+    <text x="1364" y="61" text-anchor="middle" fill="#FFFFFF">MANUAL</text>
+  </g>
+  <path d="M1160 84 L1160 118" stroke="#9AA7B2" stroke-width="3" marker-end="url(#arrg)" stroke-dasharray="6,5"/>
+  <path d="M280 84 L280 118" stroke="#9AA7B2" stroke-width="3" marker-end="url(#arrg)" stroke-dasharray="6,5"/>
+  <path d="M720 84 L720 118" stroke="#9AA7B2" stroke-width="3" marker-end="url(#arrg)" stroke-dasharray="6,5"/>
+
+  <!-- task chain -->
+  <g>
+    <!-- 1 drift_check -->
+    <rect x="52" y="130" width="190" height="130" rx="10" fill="#FFF7EA" stroke="#FCA311" stroke-width="3"/>
+    <circle cx="78" cy="156" r="16" fill="#FCA311"/><text x="78" y="163" text-anchor="middle" font-size="20" font-weight="bold" fill="#14213D">1</text>
+    <text x="147" y="186" text-anchor="middle" font-size="24" font-weight="bold" fill="#14213D">drift_check</text>
+    <text x="147" y="214" text-anchor="middle" font-size="18" fill="#3C4A56">schema-drift gate</text>
+    <text x="147" y="238" text-anchor="middle" font-size="18" fill="#3C4A56">fail fast, pre-ingest</text>
+    <path d="M242 195 L292 195" stroke="#3C4A56" stroke-width="4" marker-end="url(#arr)"/>
+
+    <!-- 2 ingest -->
+    <rect x="292" y="130" width="190" height="130" rx="10" fill="#EAF2FA" stroke="#2272B4" stroke-width="3"/>
+    <circle cx="318" cy="156" r="16" fill="#2272B4"/><text x="318" y="163" text-anchor="middle" font-size="20" font-weight="bold" fill="#FFFFFF">2</text>
+    <text x="387" y="186" text-anchor="middle" font-size="24" font-weight="bold" fill="#14213D">ingest</text>
+    <text x="387" y="214" text-anchor="middle" font-size="18" fill="#3C4A56">Lakeflow Connect</text>
+    <text x="387" y="238" text-anchor="middle" font-size="18" fill="#3C4A56">incremental CDC</text>
+    <path d="M482 195 L532 195" stroke="#3C4A56" stroke-width="4" marker-end="url(#arr)"/>
+
+    <!-- 3 transform -->
+    <rect x="532" y="130" width="190" height="130" rx="10" fill="#EAF2FA" stroke="#2272B4" stroke-width="3"/>
+    <circle cx="558" cy="156" r="16" fill="#2272B4"/><text x="558" y="163" text-anchor="middle" font-size="20" font-weight="bold" fill="#FFFFFF">3</text>
+    <text x="627" y="186" text-anchor="middle" font-size="24" font-weight="bold" fill="#14213D">transform</text>
+    <text x="627" y="214" text-anchor="middle" font-size="18" fill="#3C4A56">rulesets + DQ</text>
+    <text x="627" y="238" text-anchor="middle" font-size="18" fill="#3C4A56">expectations</text>
+    <path d="M722 195 L772 195" stroke="#3C4A56" stroke-width="4" marker-end="url(#arr)"/>
+
+    <!-- 4 log_run -->
+    <rect x="772" y="130" width="190" height="130" rx="10" fill="#F1F4F7" stroke="#5B6B79" stroke-width="3"/>
+    <circle cx="798" cy="156" r="16" fill="#5B6B79"/><text x="798" y="163" text-anchor="middle" font-size="20" font-weight="bold" fill="#FFFFFF">4</text>
+    <text x="867" y="186" text-anchor="middle" font-size="24" font-weight="bold" fill="#14213D">log_run</text>
+    <text x="867" y="214" text-anchor="middle" font-size="18" fill="#3C4A56">immutable audit</text>
+    <text x="867" y="238" text-anchor="middle" font-size="18" fill="#3C4A56">row counts + deltas</text>
+    <path d="M962 195 L1012 195" stroke="#3C4A56" stroke-width="4" marker-end="url(#arr)"/>
+
+    <!-- 5 recon -->
+    <rect x="1012" y="130" width="190" height="130" rx="10" fill="#EAF7EE" stroke="#3BA662" stroke-width="3"/>
+    <circle cx="1038" cy="156" r="16" fill="#3BA662"/><text x="1038" y="163" text-anchor="middle" font-size="20" font-weight="bold" fill="#FFFFFF">5</text>
+    <text x="1107" y="186" text-anchor="middle" font-size="24" font-weight="bold" fill="#14213D">recon</text>
+    <text x="1107" y="214" text-anchor="middle" font-size="18" fill="#3C4A56">source &#8596; target</text>
+    <text x="1107" y="238" text-anchor="middle" font-size="18" fill="#3C4A56">key / row / attribute</text>
+    <path d="M1202 195 L1252 195" stroke="#3C4A56" stroke-width="4" marker-end="url(#arr)"/>
+
+    <!-- 6 sync -->
+    <rect x="1252" y="130" width="140" height="130" rx="10" fill="#F1F4F7" stroke="#5B6B79" stroke-width="3"/>
+    <circle cx="1278" cy="156" r="16" fill="#5B6B79"/><text x="1278" y="163" text-anchor="middle" font-size="20" font-weight="bold" fill="#FFFFFF">6</text>
+    <text x="1322" y="186" text-anchor="middle" font-size="24" font-weight="bold" fill="#14213D">sync &#215;4</text>
+    <text x="1322" y="214" text-anchor="middle" font-size="18" fill="#3C4A56">dashboard</text>
+    <text x="1322" y="238" text-anchor="middle" font-size="18" fill="#3C4A56">self-refresh</text>
+  </g>
+
+  <!-- medallion chips -->
+  <path d="M387 260 L387 300" stroke="#B87333" stroke-width="4" marker-end="url(#arr)"/>
+  <rect x="302" y="302" width="170" height="56" rx="28" fill="#B87333"/>
+  <text x="387" y="338" text-anchor="middle" font-size="24" font-weight="bold" fill="#FFFFFF">BRONZE</text>
+  <text x="387" y="392" text-anchor="middle" font-size="17" fill="#5B6B79">raw, as-landed (SCD1)</text>
+
+  <path d="M627 260 L627 300" stroke="#8C98A4" stroke-width="4" marker-end="url(#arr)"/>
+  <rect x="542" y="302" width="170" height="56" rx="28" fill="#8C98A4"/>
+  <text x="627" y="338" text-anchor="middle" font-size="24" font-weight="bold" fill="#FFFFFF">SILVER</text>
+  <text x="627" y="392" text-anchor="middle" font-size="17" fill="#5B6B79">contract-pure, PII-tagged</text>
+
+  <path d="M480 330 L540 330" stroke="#8C98A4" stroke-width="4" marker-end="url(#arr)"/>
+
+  <!-- recon annotation -->
+  <path d="M1107 260 L1107 300" stroke="#3BA662" stroke-width="4" marker-end="url(#arr)"/>
+  <rect x="1002" y="302" width="210" height="56" rx="10" fill="#EAF7EE" stroke="#3BA662" stroke-width="2"/>
+  <text x="1107" y="326" text-anchor="middle" font-size="19" font-weight="bold" fill="#14213D">43 = 43 &#183; 100%</text>
+  <text x="1107" y="349" text-anchor="middle" font-size="17" fill="#3C4A56">reconciled, every run</text>
+
+  <!-- log_run annotation -->
+  <path d="M867 260 L867 300" stroke="#5B6B79" stroke-width="4" marker-end="url(#arr)"/>
+  <rect x="770" y="302" width="194" height="56" rx="10" fill="#F1F4F7" stroke="#5B6B79" stroke-width="2"/>
+  <text x="867" y="326" text-anchor="middle" font-size="19" font-weight="bold" fill="#14213D">ctl.ingestion_runs</text>
+  <text x="867" y="349" text-anchor="middle" font-size="17" fill="#3C4A56">build &#183; cron &#183; manual</text>
+
+  <!-- governance band -->
+  <rect x="52" y="430" width="1340" height="120" rx="12" fill="#14213D"/>
+  <text x="80" y="474" font-size="23" font-weight="bold" fill="#FCA311">GOVERNED BY UNITY CATALOG, END TO END</text>
+  <text x="80" y="508" font-size="20" fill="#C9D4DC">Column-level lineage &#183; PII auto-tagged from the contract &#183; least-privilege grants per source &#183; zero standing credentials</text>
+  <text x="80" y="534" font-size="20" fill="#C9D4DC">Every table, job and PR traces back to its contract, spec version and the exact LLM prompt</text>
+
+  <!-- evidence band -->
+  <rect x="52" y="574" width="1340" height="120" rx="12" fill="#FFFFFF" stroke="#D6DEE5" stroke-width="2"/>
+  <text x="80" y="618" font-size="23" font-weight="bold" fill="#14213D">AUDIT &amp; EVIDENCE, PRODUCED &#8212; NOT ASSERTED</text>
+  <text x="80" y="652" font-size="20" fill="#3C4A56">Immutable run ledger &#183; source-to-target reconciliation with record-level diffs &#183; drift events &#183; DQ scorecards</text>
+  <text x="80" y="678" font-size="20" fill="#3C4A56">Evidence attaches to the metadata-only PR &#8212; the release artifact carries its own proof</text>
+</svg>
