@@ -8,7 +8,6 @@ A Databricks App that turns interface contracts into complete, reviewed,
 reconciled ingestion pipelines — **LLM for specs, metadata for behavior, one
 static engine for execution, humans at every gate**.
 
-Live (dev): https://pipeline-factory-7474658437363349.aws.databricksapps.com
 
 ---
 
